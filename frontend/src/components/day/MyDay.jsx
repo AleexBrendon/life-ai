@@ -127,7 +127,8 @@ function MyDay() {
       weekday: "long",
       day: "numeric",
       month: "long",
-    }).format(new Date(day.date))
+      timeZone: "UTC",
+    }).format(new Date(`${String(day.date).slice(0, 10)}T12:00:00Z`))
     : "";
 
   const priorities = items.slice(0, 3);
