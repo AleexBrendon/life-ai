@@ -26,9 +26,8 @@ router.post('/complete-period', async (req,res) => {
      if(items&&!items.some(item=>item.kind===activity.kind&&item.sourceId===activity.sourceId))continue;
      if(activity.status==='COMPLETED')continue;
      if(completed>=2000)throw Object.assign(new Error('O período tem mais de 2.000 atividades. Escolha um período menor.'),{status:400});
-     await setActivityStatus({db,userId:req.user.id,input:{kind:activity.kind,sourceId:activity.sourceId,date:day,status:'COMPLETED'}});
-     const change=await db.changeEvent.findFirst({where:{userId:req.user.id,action:'ACTIVITY_STATUS',kind:activity.kind,sourceId:activity.sourceId,date:day},orderBy:{id:'desc'},select:{id:true}});
-     if(change)changeIds.push(change.id);
+     const change=await setActivityStatus({db,userId:req.user.id,daySnapshot:dashboard,includeChange:true,input:{kind:activity.kind,sourceId:activity.sourceId,date:day,status:'COMPLETED'}});
+     if(change.changeId)changeIds.push(change.changeId);
      completed++;
     }
    }

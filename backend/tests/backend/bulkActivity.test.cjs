@@ -29,4 +29,9 @@ test('bulk selection and undo restore status and respect ownership',{timeout:900
  assert.equal(november.status,200,JSON.stringify(november.body));assert.equal(november.body.data.completed,3);
  assert.equal((await db.routineExecution.findFirst({where:{userId:owner.id,routineScheduleId:schedule.id,date:new Date('2026-11-22')}})).status,'COMPLETED');
  assert.equal((await db.reminderExecution.findFirst({where:{userId:owner.id,reminderId:reminder.id}})).status,'COMPLETED');
+ for(let weekday=1;weekday<=6;weekday++)await db.routineSchedule.create({data:{routineItemId:routine.id,dayOfWeek:weekday,startTime:'18:30',endTime:'20:00',createdAt:start}});
+ const monthDates=Array.from({length:31},(_,i)=>`2030-12-${String(i+1).padStart(2,'0')}`);
+ const fullMonth=await request(app).post('/activity-status/complete-period').send({dates:monthDates});
+ assert.equal(fullMonth.status,200,JSON.stringify(fullMonth.body));assert.equal(fullMonth.body.data.completed,31);assert.equal(fullMonth.body.data.changeIds.length,31);
+ assert.equal(await db.routineExecution.count({where:{userId:owner.id,routineItemId:routine.id,date:{gte:new Date('2030-12-01'),lte:new Date('2030-12-31')},status:'COMPLETED'}}),31);
 });
