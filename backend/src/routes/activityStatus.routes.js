@@ -11,12 +11,11 @@ router.get('/', async (req,res) => {
  catch{res.status(500).json({success:false,message:'Não foi possível carregar o progresso do dia.'})}
 });
 router.post('/complete-period', async (req,res) => {
- const parsed=z.object({date:z.string().date(),period:z.enum(['day','month']),kind:activitySchema.shape.kind.optional(),items:z.array(z.object({kind:activitySchema.shape.kind,sourceId:z.number().int().positive()})).min(1).max(200).optional()}).refine(value=>!value.items||value.period==='day').safeParse(req.body);
+ const parsed=z.object({date:z.string().date().optional(),period:z.enum(['day','month']).optional(),dates:z.array(z.string().date()).min(1).max(31).optional(),kind:activitySchema.shape.kind.optional(),items:z.array(z.object({kind:activitySchema.shape.kind,sourceId:z.number().int().positive()})).min(1).max(200).optional()}).refine(value=>value.dates?(!value.date&&!value.period&&!value.items&&new Set(value.dates).size===value.dates.length):Boolean(value.date&&value.period&&(!value.items||value.period==='day'))).safeParse(req.body);
  if(!parsed.success)return res.status(400).json({success:false,message:'Informe uma data e um período válidos.'});
  const {date,period,kind,items}=parsed.data;
- const cursor=new Date((period==='month'?date.slice(0,7)+'-01':date)+'T00:00:00Z');
- const dates=[];
- do { dates.push(cursor.toISOString().slice(0,10)); cursor.setUTCDate(cursor.getUTCDate()+1); } while(period==='month' && cursor.toISOString().slice(0,7)===date.slice(0,7));
+ const dates=parsed.data.dates?[...parsed.data.dates].sort():[];
+ if(!parsed.data.dates){const cursor=new Date((period==='month'?date.slice(0,7)+'-01':date)+'T00:00:00Z');do { dates.push(cursor.toISOString().slice(0,10)); cursor.setUTCDate(cursor.getUTCDate()+1); } while(period==='month' && cursor.toISOString().slice(0,7)===date.slice(0,7));}
  try {
   const count=await prisma.$transaction(async db=>{
    let completed=0; const changeIds=[];

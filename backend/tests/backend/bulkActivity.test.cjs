@@ -16,4 +16,8 @@ test('bulk selection and undo restore status and respect ownership',{timeout:900
  const all=await request(app).post('/activity-status/complete-period').send({date:'2030-01-07',period:'month',kind:'metas'});assert.equal(all.status,200);assert.equal(all.body.data.completed,2);
  await request(app).put('/activity-status').send({date:'2030-01-07',kind:'metas',sourceId:a.id,status:'PENDING'});
  const conflict=await request(app).post('/activity-status/undo-period').send({changeIds:all.body.data.changeIds});assert.equal(conflict.status,409);assert.equal((await db.goalPlanSession.findUnique({where:{id:b.id}})).status,'COMPLETED');
+ const c=await db.goalPlanSession.create({data:{goalId:goal.id,date:new Date('2030-02-07'),startTime:'08:00',endTime:'09:00',status:'PENDING'}});
+ const dates=await request(app).post('/activity-status/complete-period').send({dates:['2030-02-07','2030-01-07']});assert.equal(dates.status,200);assert.equal(dates.body.data.completed,2);assert.equal((await db.goalPlanSession.findUnique({where:{id:c.id}})).status,'COMPLETED');
+ const duplicate=await request(app).post('/activity-status/complete-period').send({dates:['2030-01-07','2030-01-07']});assert.equal(duplicate.status,400);
+ const undone=await request(app).post('/activity-status/undo-period').send({changeIds:dates.body.data.changeIds});assert.equal(undone.status,200);assert.equal((await db.goalPlanSession.findUnique({where:{id:c.id}})).status,'PENDING');
 });

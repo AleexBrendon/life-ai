@@ -530,3 +530,11 @@ html[data-theme=dark] :is(.agenda-progress-group time,.agenda-progress-group em)
 
 .kanban-focus { display: grid; gap: 10px; padding: 16px; margin: 16px 0; border: 1px solid var(--border, #444); border-radius: 12px; }
 .kanban-focus .studio-button { justify-self: start; }
+.bulk-calendar-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 8px; text-transform: capitalize; }
+.bulk-calendar-heading button { border: 1px solid #555; border-radius: 8px; background: transparent; color: inherit; padding: 6px; cursor: pointer; }
+.bulk-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 4px; text-align: center; }
+.bulk-calendar-grid span { padding: 8px 0; font-size: 12px; }
+.bulk-calendar-grid button { min-height: 40px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
+.bulk-calendar-grid button[aria-pressed="true"] { background: #f5c54b; color: #191919; font-weight: 700; }
+.bulk-calendar-grid button:focus-visible { outline: 2px solid #f5c54b; outline-offset: 2px; }
+.bulk-calendar-grid button:disabled { opacity: .4; cursor: not-allowed; }
