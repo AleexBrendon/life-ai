@@ -4,7 +4,7 @@ const redis = require("../database/redis");
 
 const router = express.Router();
 
-router.get('/live', (req, res) => res.json({ success: true, services: { api: 'online' } }));
+router.get('/live', (req, res) => res.json({ success: true, services: { api: 'online' }, capabilities: { activityCompletionDates: true }, ...(process.env.RENDER_GIT_COMMIT ? { commit: process.env.RENDER_GIT_COMMIT } : {}) }));
 router.get(['/', '/ready', '/health'], async (req, res) => {
   let postgres = "offline";
   let redisStatus = "offline";

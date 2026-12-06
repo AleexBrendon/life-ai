@@ -20,4 +20,13 @@ test('bulk selection and undo restore status and respect ownership',{timeout:900
  const dates=await request(app).post('/activity-status/complete-period').send({dates:['2030-02-07','2030-01-07']});assert.equal(dates.status,200);assert.equal(dates.body.data.completed,2);assert.equal((await db.goalPlanSession.findUnique({where:{id:c.id}})).status,'COMPLETED');
  const duplicate=await request(app).post('/activity-status/complete-period').send({dates:['2030-01-07','2030-01-07']});assert.equal(duplicate.status,400);
  const undone=await request(app).post('/activity-status/undo-period').send({changeIds:dates.body.data.changeIds});assert.equal(undone.status,200);assert.equal((await db.goalPlanSession.findUnique({where:{id:c.id}})).status,'PENDING');
+ const start=new Date('2026-10-18T12:00:00Z');
+ const routine=await db.routineItem.create({data:{userId:owner.id,name:'Rotina de novembro',type:'PERSONAL',createdAt:start}});
+ const schedule=await db.routineSchedule.create({data:{routineItemId:routine.id,dayOfWeek:0,startTime:'18:30',endTime:'20:00',createdAt:start}});
+ const reminder=await db.reminder.create({data:{userId:owner.id,title:'Lembrete de novembro',recurrence:'NONE',date:new Date('2026-11-22'),reminderTime:'10:00',createdAt:start}});
+ await db.reminderExecution.create({data:{userId:owner.id,reminderId:reminder.id,date:new Date('2026-11-22'),status:'MISSED'}});
+ const november=await request(app).post('/activity-status/complete-period').send({dates:['2026-11-22','2026-11-23','2026-11-24','2026-11-25','2026-11-26','2026-11-27','2026-11-28','2026-11-29','2026-11-30']});
+ assert.equal(november.status,200,JSON.stringify(november.body));assert.equal(november.body.data.completed,3);
+ assert.equal((await db.routineExecution.findFirst({where:{userId:owner.id,routineScheduleId:schedule.id,date:new Date('2026-11-22')}})).status,'COMPLETED');
+ assert.equal((await db.reminderExecution.findFirst({where:{userId:owner.id,reminderId:reminder.id}})).status,'COMPLETED');
 });
