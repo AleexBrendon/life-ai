@@ -46,3 +46,8 @@
 }
 @media(max-width:600px) { .evolution-card { padding:18px; }.evolution-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }.evolution-actions { align-items:stretch; }.evolution-actions .studio-button { width:100%; }.evolution-queue li { align-items:stretch;flex-direction:column; }.evolution-panel h2 { font-size:21px; } }
 @media(max-width:800px) { .app-shell .mobile-navigation { grid-template-columns:repeat(5,minmax(0,1fr)); }.mobile-navigation-item { min-width:0; }.mobile-navigation-item span { max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px; } }
+
+.developer-study-form { display: grid; gap: 14px; margin: 20px 0; }
+.developer-study-form .studio-button { justify-self: start; }
+.developer-study-result { margin: 24px 0; }
+.developer-study-feedback { white-space: pre-wrap; line-height: 1.6; overflow-wrap: anywhere; }

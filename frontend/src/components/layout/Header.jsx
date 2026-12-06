@@ -7,6 +7,7 @@ import { ProfileSettings, NotificationCenter } from "../planner/AccountPanels";
 import AssistantChat from "../planner/AssistantChat";
 import { useNotificationFeedback } from '../../lib/NotificationFeedback';
 import { UserAvatar } from '../../lib/UserPreferences';
+import QuickCapture from './QuickCapture';
 
 const panels = { notificacoes: ["Notificações", NotificationCenter], perfil: ["Configurações", ProfileSettings], ia: ["Converse com a IA", AssistantChat] };
 export default function Header({ onLogout }) {
@@ -32,7 +33,7 @@ export default function Header({ onLogout }) {
   const Content = panel?.[1];
   return <>
     <header className="app-header"><Link to="/dashboard" className="header-brand" aria-label="LifeAI — ir para o dashboard"><BrandMark size={30} /><strong>{navigationItems.find(item => item.path === pathname)?.label || "LifeAI"}</strong></Link><div className="header-actions">
-      <button onClick={() => open("ia")} className="assistant-trigger" aria-label="Conversar com a IA"><Sparkles size={17} /><span>Assistente IA</span></button>
+      <QuickCapture/><button onClick={() => open("ia")} className="assistant-trigger" aria-label="Conversar com a IA"><Sparkles size={17} /><span>Assistente IA</span></button>
       <button onClick={() => open("notificacoes")} className="header-icon-button notification-bell" aria-label={`Notificações${unread ? `, ${unread} não lidas` : ''}`}><Bell size={20} />{unread > 0 && <span className="notification-count">{unread > 99 ? '99+' : unread}</span>}</button>
       <button type="button" onClick={toggleSound} className="header-icon-button notification-sound-toggle" aria-pressed={sound} title={sound?'Silenciar notificações':'Ativar som das notificações'} aria-label={sound?'Silenciar notificações':'Ativar som das notificações'}>{sound?<Volume2 size={20}/>:<VolumeX size={20}/>}</button>
       <button onClick={() => open("perfil")} className="header-icon-button" aria-label="Configurações"><SettingsIcon size={20} /></button>

@@ -4,10 +4,11 @@ import PushPreferences from './PushPreferences';
 import WeeklyReview from './WeeklyReview';
 import GoalMilestones from './GoalMilestones';
 import DataOffline from './DataOffline';
+import DeveloperStudy from './DeveloperStudy';
 import '../../styles/evolution.css';
 const tabs = [
   ['revisao', 'Revisão semanal', WeeklyReview], ['metas', 'Marcos das metas', GoalMilestones],
-  ['calendarios', 'Calendários', CalendarExchange], ['push', 'Notificações push', PushPreferences], ['dados', 'Dados e offline', DataOffline],
+  ['calendarios', 'Calendários', CalendarExchange], ['push', 'Notificações push', PushPreferences], ['dados', 'Dados e offline', DataOffline], ['programacao', 'Programação e estudos', DeveloperStudy],
 ];
 export default function EvolutionPage() {
   const [params, setParams] = useSearchParams();

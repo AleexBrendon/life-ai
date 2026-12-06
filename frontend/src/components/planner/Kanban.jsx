@@ -28,8 +28,12 @@ function useNow(active) {
 function TaskDetails({ task, busy, error, onClose, onStart, onPause, onEdit, onDelete, onMove }) {
  const now = useNow(Boolean(task.runningSince));
  const running = Boolean(task.runningSince), seconds = elapsed(task, now);
+ const [focusMinutes,setFocusMinutes]=useState(25), [focusTarget,setFocusTarget]=useState(null), [focusNow,setFocusNow]=useState(Date.now());
+ useEffect(()=>{if(!focusTarget)return;const timer=setInterval(()=>setFocusNow(Date.now()),1000);return()=>clearInterval(timer)},[focusTarget]);
+ const focusRemaining=focusTarget?Math.max(0,Math.ceil((focusTarget-focusNow)/1000)):null;
  return <Dialog title={task.title} subtitle={`${statusLabel(task.status)} · prioridade ${priorityLabel(task.priority).toLowerCase()}`} onClose={onClose} busy={busy} className="kanban-task-dialog"><div className="studio-editor-body">
   <div className={`kanban-timer ${running ? 'running' : ''}`}><Timer size={20} /><div><strong>{clock(seconds)}</strong><span>{running ? 'Tempo contando' : task.status === 'IN_PROGRESS' ? 'Pausado. Continue quando quiser' : task.status === 'COMPLETED' ? 'Tempo total trabalhado' : 'Ainda não iniciada'}{task.estimatedMinutes ? ` · estimativa ${clock(task.estimatedMinutes * 60).slice(0, 5)}` : ''}</span></div></div>
+  <section className="kanban-focus"><h3>Modo foco</h3><p>A contagem é desta janela. Para registrar o tempo na tarefa, inicie ou continue o cronômetro abaixo; ao terminar o foco, pause-o quando desejar.</p><label className="studio-field"><span>Duração em minutos</span><input type="number" min="1" max="180" value={focusMinutes} disabled={focusTarget!==null} onChange={e=>setFocusMinutes(e.target.value)}/></label>{focusTarget!==null&&<p role="timer">{focusRemaining===0?'Tempo de foco concluído.':`Tempo restante: ${clock(focusRemaining)}`}</p>}<button type="button" className="studio-button secondary" onClick={()=>{if(focusTarget!==null){setFocusTarget(null);return}const minutes=Number(focusMinutes);if(!Number.isInteger(minutes)||minutes<1||minutes>180)return;const current=Date.now();setFocusNow(current);setFocusTarget(current+minutes*60000)}}>{focusTarget!==null?'Encerrar foco':'Iniciar foco'}</button></section>
   <dl className="kanban-task-facts">
    {task.project && <div><dt>Projeto</dt><dd>{task.project}</dd></div>}
    {task.repositoryUrl && <div><dt>Repositório ou link</dt><dd>{isLink(task.repositoryUrl) ? <a href={task.repositoryUrl} target="_blank" rel="noreferrer">{task.repositoryUrl}</a> : task.repositoryUrl}</dd></div>}

@@ -34,9 +34,9 @@ function Field({field:definition,values,onChange,prefix}) {
  </label>;
 }
 const errorMessage=error=>[requestErrorMessage(error),...requestFieldErrors(error).map(issue=>issue.message)].join(' ');
-export function EntityEditor({kind,item,onClose,onSaved,initialDate}) {
+export function EntityEditor({kind,item,onClose,onSaved,initialDate,initialValues}) {
  const config=entities[kind];
- const [values,setValues]=useState(()=>({...valuesFor(config.fields,item),...(!item&&initialDate?{date:initialDate}:{})}));
+ const [values,setValues]=useState(()=>({...valuesFor(config.fields,item),...(!item&&initialDate?{date:initialDate}:{}),...(!item&&initialValues?initialValues:{})}));
  const [children,setChildren]=useState(()=>Object.fromEntries(Object.entries(config.children).map(([key,section])=>[key,(item?.[key]||[]).map(row=>({...valuesFor(section.fields,row),...(row.id?{id:row.id}:{})}))])));
  const [busy,setBusy]=useState(false);const [error,setError]=useState('');
  const [issues,setIssues]=useState([]),[confirmDiscard,setConfirmDiscard]=useState(false);

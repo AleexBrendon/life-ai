@@ -77,4 +77,4 @@ function createChangeHistory(db) {
     },
   };
 }
-module.exports = { json, hash, fail, recordChange, activitySnapshot, createChangeHistory };
+module.exports = { json, hash, fail, recordChange, activitySnapshot, undoActivity, createChangeHistory };

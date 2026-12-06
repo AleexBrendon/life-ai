@@ -1,4 +1,4 @@
-const generationPaths = new Set(['/chat', '/setup/preview', '/week/preview', '/routine/preview', '/shopping/analyze', '/recommendations']);
+const generationPaths = new Set(['/chat', '/developer-study', '/weekly-review', '/setup/preview', '/week/preview', '/routine/preview', '/shopping/analyze', '/recommendations']);
 const script = "local n = redis.call('INCR', KEYS[1]); if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end; return {n, redis.call('TTL', KEYS[1])}";
 
 function positiveInteger(value, fallback, name) {
